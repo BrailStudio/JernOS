@@ -1,0 +1,40 @@
+name: Check
+
+# Fast feedback: does it compile, and do the tests pass? (The installer is built by "Build Windows installer".)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+
+      - name: Install JS dependencies
+        run: npm install
+
+      - name: Generate app icons
+        run: npm run icons
+
+      - name: Build the interface
+        run: npm run build
+
+      - name: Check Svelte and TypeScript (informational)
+        run: npm run check
+        continue-on-error: true
+
+      - name: Run the Rust tests
+        run: cargo test -p agent-core
+
+      - name: Check that the desktop app compiles
+        run: cargo check --workspace
