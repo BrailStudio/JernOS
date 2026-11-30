@@ -48,7 +48,7 @@ pub trait Provider: Send + Sync {
         &self,
         system: &str,
         messages: &[Message],
-        on_token: &mut (dyn FnMut(&str) + Send),
+        on_token: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<String>;
 
     /// Free the model from RAM (no-op for cloud).
@@ -92,7 +92,7 @@ impl Provider for Ollama {
         &self,
         system: &str,
         messages: &[Message],
-        on_token: &mut (dyn FnMut(&str) + Send),
+        on_token: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<String> {
         let mut msgs = vec![json!({"role": "system", "content": system})];
         for m in messages {
@@ -218,7 +218,7 @@ impl Provider for OpenAiCompat {
         &self,
         system: &str,
         messages: &[Message],
-        on_token: &mut (dyn FnMut(&str) + Send),
+        on_token: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<String> {
         let mut msgs = vec![json!({"role": "system", "content": system})];
         for m in messages {
@@ -317,7 +317,7 @@ impl Provider for Anthropic {
         &self,
         system: &str,
         messages: &[Message],
-        on_token: &mut (dyn FnMut(&str) + Send),
+        on_token: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<String> {
         let msgs: Vec<Value> = messages
             .iter()
